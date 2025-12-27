@@ -1,3 +1,5 @@
+@import 'tailwindcss';
+
 body {
-	color: red;
+	@apply bg-black text-white;
 }
