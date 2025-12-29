@@ -1,6 +1,6 @@
 <template>
 	<!-- <NuxtWelcome /> -->
-	<NuxtLink to="/about/" class="text-4xl">About</NuxtLink>
+	<PageTitle>Hello world</PageTitle>
 
 	<div>
 		{{ counter }}

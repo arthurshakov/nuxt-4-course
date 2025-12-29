@@ -1,5 +1,5 @@
 <template>
-	<h1>About page</h1>
+	<PageTitle colorClass="text-red-500">About page</PageTitle>
 	<div>{{ counter }}</div>
 </template>
 
