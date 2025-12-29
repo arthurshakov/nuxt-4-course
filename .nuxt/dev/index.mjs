@@ -5,6 +5,8 @@ import { resolve, dirname, join } from 'node:path';
 import nodeCrypto from 'node:crypto';
 import { parentPort, threadId } from 'node:worker_threads';
 import { escapeHtml } from 'file:///Users/simonmoon/Documents/GitHub/study/vue/nuxt-4-course/node_modules/@vue/shared/dist/shared.cjs.js';
+import { sqliteTable, text, int } from 'file:///Users/simonmoon/Documents/GitHub/study/vue/nuxt-4-course/node_modules/drizzle-orm/sqlite-core/index.js';
+import { drizzle } from 'file:///Users/simonmoon/Documents/GitHub/study/vue/nuxt-4-course/node_modules/drizzle-orm/better-sqlite3/index.js';
 import { createRenderer, getRequestDependencies, getPreloadLinks, getPrefetchLinks } from 'file:///Users/simonmoon/Documents/GitHub/study/vue/nuxt-4-course/node_modules/vue-bundle-renderer/dist/runtime.mjs';
 import { parseURL, withoutBase, joinURL, getQuery, withQuery, withTrailingSlash, decodePath, withLeadingSlash, withoutTrailingSlash, joinRelativeURL } from 'file:///Users/simonmoon/Documents/GitHub/study/vue/nuxt-4-course/node_modules/ufo/dist/index.mjs';
 import destr, { destr as destr$1 } from 'file:///Users/simonmoon/Documents/GitHub/study/vue/nuxt-4-course/node_modules/destr/dist/index.mjs';
@@ -1459,22 +1461,7 @@ const plugins = [
 _ormYvQyL5_DFrudtOocGtwuqdw_8zg3u1HUyhCcKo
 ];
 
-const assets = {
-  "/index.mjs": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"14ed7-pb2Wwa3P4uRur8d9UK7vi6kO2cU\"",
-    "mtime": "2025-12-29T12:08:16.781Z",
-    "size": 85719,
-    "path": "index.mjs"
-  },
-  "/index.mjs.map": {
-    "type": "application/json",
-    "etag": "\"50f29-zvdgZuNdIjvrYIbvyzvGPjolvF0\"",
-    "mtime": "2025-12-29T12:08:16.781Z",
-    "size": 331561,
-    "path": "index.mjs.map"
-  }
-};
+const assets = {};
 
 function readAsset (id) {
   const serverDir = dirname$1(fileURLToPath(globalThis._importMeta_.url));
@@ -2223,11 +2210,26 @@ const styles$1 = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({
   default: styles
 }, Symbol.toStringTag, { value: 'Module' }));
 
-const database = ["apples", "pears", "bananas"];
+const fruitsTable = sqliteTable("fruits", {
+  id: int().primaryKey({ autoIncrement: true }),
+  name: text().notNull()
+});
+
+const schema = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({
+  __proto__: null,
+  fruitsTable: fruitsTable
+}, Symbol.toStringTag, { value: 'Module' }));
+
+const db = drizzle(process.env.DATABASE_URL, { schema });
+function useDrizzle() {
+  return db;
+}
+
 const hello = defineEventHandler(async (event) => {
-  await new Promise((resolve) => setTimeout(resolve, 3e3));
+  await new Promise((resolve) => setTimeout(resolve, 1e3));
+  const fruits = useDrizzle().select().from(fruitsTable).all();
   return {
-    database
+    fruits
   };
 });
 

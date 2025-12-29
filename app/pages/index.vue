@@ -13,7 +13,7 @@
 	<p v-if="error">THERE WAS AN ERROR: {{ error.data.message }}</p>
 
 	<ul v-else class="list-disc list-inside p-4">
-		<li v-for="fruit in data?.database">{{ fruit }}</li>
+		<li v-for="fruit in data?.fruits" :key="fruit.id">{{ fruit.name }}</li>
 	</ul>
 
 </template>
