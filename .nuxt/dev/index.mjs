@@ -5,6 +5,8 @@ import { resolve, dirname, join } from 'node:path';
 import nodeCrypto from 'node:crypto';
 import { parentPort, threadId } from 'node:worker_threads';
 import { escapeHtml } from 'file:///Users/simonmoon/Documents/GitHub/study/vue/nuxt-4-course/node_modules/@vue/shared/dist/shared.cjs.js';
+import { hash as hash$1, compare } from 'file:///Users/simonmoon/Documents/GitHub/study/vue/nuxt-4-course/node_modules/bcrypt-ts/dist/node.js';
+import { eq } from 'file:///Users/simonmoon/Documents/GitHub/study/vue/nuxt-4-course/node_modules/drizzle-orm/index.js';
 import { sqliteTable, text, int } from 'file:///Users/simonmoon/Documents/GitHub/study/vue/nuxt-4-course/node_modules/drizzle-orm/sqlite-core/index.js';
 import { drizzle } from 'file:///Users/simonmoon/Documents/GitHub/study/vue/nuxt-4-course/node_modules/drizzle-orm/better-sqlite3/index.js';
 import { createRenderer, getRequestDependencies, getPreloadLinks, getPrefetchLinks } from 'file:///Users/simonmoon/Documents/GitHub/study/vue/nuxt-4-course/node_modules/vue-bundle-renderer/dist/runtime.mjs';
@@ -1461,7 +1463,22 @@ const plugins = [
 _ormYvQyL5_DFrudtOocGtwuqdw_8zg3u1HUyhCcKo
 ];
 
-const assets = {};
+const assets = {
+  "/index.mjs": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"15b06-BfhDGxeE6E8ExeHKMgz+YtQB3ZM\"",
+    "mtime": "2025-12-29T14:11:13.956Z",
+    "size": 88838,
+    "path": "index.mjs"
+  },
+  "/index.mjs.map": {
+    "type": "application/json",
+    "etag": "\"52a74-cEvQ9OHRoyB3tsT4YJniK65/6KM\"",
+    "mtime": "2025-12-29T14:11:13.956Z",
+    "size": 338548,
+    "path": "index.mjs.map"
+  }
+};
 
 function readAsset (id) {
   const serverDir = dirname$1(fileURLToPath(globalThis._importMeta_.url));
@@ -1871,11 +1888,15 @@ async function getIslandContext(event) {
   return ctx;
 }
 
+const _lazy_Xny6rH = () => Promise.resolve().then(function () { return login_post$1; });
+const _lazy_TKWLMr = () => Promise.resolve().then(function () { return register_post$1; });
 const _lazy_inogUc = () => Promise.resolve().then(function () { return hello$1; });
 const _lazy_Jpt70J = () => Promise.resolve().then(function () { return renderer$1; });
 
 const handlers = [
   { route: '', handler: _u7qLcw, lazy: false, middleware: true, method: undefined },
+  { route: '/api/auth/login', handler: _lazy_Xny6rH, lazy: true, middleware: false, method: "post" },
+  { route: '/api/auth/register', handler: _lazy_TKWLMr, lazy: true, middleware: false, method: "post" },
   { route: '/api/hello', handler: _lazy_inogUc, lazy: true, middleware: false, method: undefined },
   { route: '/__nuxt_error', handler: _lazy_Jpt70J, lazy: true, middleware: false, method: undefined },
   { route: '/__nuxt_island/**', handler: _SxA8c9, lazy: false, middleware: false, method: undefined },
@@ -2214,16 +2235,69 @@ const fruitsTable = sqliteTable("fruits", {
   id: int().primaryKey({ autoIncrement: true }),
   name: text().notNull()
 });
+const usersTable = sqliteTable("users", {
+  id: int().primaryKey({ autoIncrement: true }),
+  username: text().notNull(),
+  password: text().notNull()
+});
 
 const schema = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({
   __proto__: null,
-  fruitsTable: fruitsTable
+  fruitsTable: fruitsTable,
+  usersTable: usersTable
 }, Symbol.toStringTag, { value: 'Module' }));
 
 const db = drizzle(process.env.DATABASE_URL, { schema });
 function useDrizzle() {
   return db;
 }
+
+const login_post = defineEventHandler(async (event) => {
+  const { username, password } = await readBody(event);
+  if (!(username && password)) {
+    throw createError({
+      statusCode: 400,
+      message: "Username and password must be provided with data body"
+    });
+  }
+  await hash$1(password, 8);
+  const db = useDrizzle();
+  const user = db.select().from(usersTable).where(eq(usersTable.username, username)).limit(1).get();
+  if (!user) {
+    throw createError({ statusCode: 404, message: `User ${username} could not be found` });
+  }
+  if (!await compare(password, user.password)) {
+    throw createError({ statusCode: 401, message: "Invalid password" });
+  }
+  return { success: true };
+});
+
+const login_post$1 = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({
+  __proto__: null,
+  default: login_post
+}, Symbol.toStringTag, { value: 'Module' }));
+
+const register_post = defineEventHandler(async (event) => {
+  const { username, password } = await readBody(event);
+  if (!(username && password)) {
+    throw createError({
+      statusCode: 400,
+      message: "Username and password must be provided with data body"
+    });
+  }
+  const hashedPassword = await hash$1(password, 8);
+  const db = useDrizzle();
+  const insertResult = await db.insert(usersTable).values({
+    username,
+    password: hashedPassword
+  }).returning();
+  return { insertResult };
+});
+
+const register_post$1 = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({
+  __proto__: null,
+  default: register_post
+}, Symbol.toStringTag, { value: 'Module' }));
 
 const hello = defineEventHandler(async (event) => {
   await new Promise((resolve) => setTimeout(resolve, 1e3));
