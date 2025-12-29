@@ -1459,7 +1459,22 @@ const plugins = [
 _ormYvQyL5_DFrudtOocGtwuqdw_8zg3u1HUyhCcKo
 ];
 
-const assets = {};
+const assets = {
+  "/index.mjs": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"14ed7-pb2Wwa3P4uRur8d9UK7vi6kO2cU\"",
+    "mtime": "2025-12-29T12:08:16.781Z",
+    "size": 85719,
+    "path": "index.mjs"
+  },
+  "/index.mjs.map": {
+    "type": "application/json",
+    "etag": "\"50f29-zvdgZuNdIjvrYIbvyzvGPjolvF0\"",
+    "mtime": "2025-12-29T12:08:16.781Z",
+    "size": 331561,
+    "path": "index.mjs.map"
+  }
+};
 
 function readAsset (id) {
   const serverDir = dirname$1(fileURLToPath(globalThis._importMeta_.url));
@@ -1869,10 +1884,12 @@ async function getIslandContext(event) {
   return ctx;
 }
 
+const _lazy_inogUc = () => Promise.resolve().then(function () { return hello$1; });
 const _lazy_Jpt70J = () => Promise.resolve().then(function () { return renderer$1; });
 
 const handlers = [
   { route: '', handler: _u7qLcw, lazy: false, middleware: true, method: undefined },
+  { route: '/api/hello', handler: _lazy_inogUc, lazy: true, middleware: false, method: undefined },
   { route: '/__nuxt_error', handler: _lazy_Jpt70J, lazy: true, middleware: false, method: undefined },
   { route: '/__nuxt_island/**', handler: _SxA8c9, lazy: false, middleware: false, method: undefined },
   { route: '/**', handler: _lazy_Jpt70J, lazy: true, middleware: false, method: undefined }
@@ -2204,6 +2221,19 @@ const styles = {};
 const styles$1 = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({
   __proto__: null,
   default: styles
+}, Symbol.toStringTag, { value: 'Module' }));
+
+const database = ["apples", "pears", "bananas"];
+const hello = defineEventHandler(async (event) => {
+  await new Promise((resolve) => setTimeout(resolve, 3e3));
+  return {
+    database
+  };
+});
+
+const hello$1 = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({
+  __proto__: null,
+  default: hello
 }, Symbol.toStringTag, { value: 'Module' }));
 
 function renderPayloadResponse(ssrContext) {
