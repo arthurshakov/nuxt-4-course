@@ -2,6 +2,7 @@ import { compare, hash } from "bcrypt-ts";
 import { useDrizzle } from "../../utils/drizzle";
 import { usersTable } from "../../db/schema";
 import { eq } from "drizzle-orm";
+import jwt from "jsonwebtoken";
 
 export default defineEventHandler(async (event) => {
 	const { username, password } = await readBody(event);
@@ -32,5 +33,12 @@ export default defineEventHandler(async (event) => {
 		throw createError({statusCode: 401, message: 'Invalid password'})
 	}
 
-	return {success: true};
+	const token = jwt.sign({id: user.id, username: user.username}, process.env.JWT_PRIVATE!,
+		{
+			algorithm: 'HS256',
+			expiresIn: '7d',
+		}
+	);
+
+	return {token};
 });

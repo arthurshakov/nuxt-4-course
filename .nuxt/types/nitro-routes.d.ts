@@ -9,6 +9,9 @@ declare module "nitropack/types" {
     '/api/auth/register': {
       'post': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/auth/register.post').default>>>>
     }
+    '/api/auth/verifyToken': {
+      'post': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/auth/verifyToken.post').default>>>>
+    }
     '/api/hello': {
       'default': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/hello').default>>>>
     }

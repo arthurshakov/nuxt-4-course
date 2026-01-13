@@ -7,6 +7,7 @@ import { parentPort, threadId } from 'node:worker_threads';
 import { escapeHtml } from 'file:///Users/simonmoon/Documents/GitHub/study/vue/nuxt-4-course/node_modules/@vue/shared/dist/shared.cjs.js';
 import { hash as hash$1, compare } from 'file:///Users/simonmoon/Documents/GitHub/study/vue/nuxt-4-course/node_modules/bcrypt-ts/dist/node.js';
 import { eq } from 'file:///Users/simonmoon/Documents/GitHub/study/vue/nuxt-4-course/node_modules/drizzle-orm/index.js';
+import jwt from 'file:///Users/simonmoon/Documents/GitHub/study/vue/nuxt-4-course/node_modules/jsonwebtoken/index.js';
 import { sqliteTable, text, int } from 'file:///Users/simonmoon/Documents/GitHub/study/vue/nuxt-4-course/node_modules/drizzle-orm/sqlite-core/index.js';
 import { drizzle } from 'file:///Users/simonmoon/Documents/GitHub/study/vue/nuxt-4-course/node_modules/drizzle-orm/better-sqlite3/index.js';
 import { createRenderer, getRequestDependencies, getPreloadLinks, getPrefetchLinks } from 'file:///Users/simonmoon/Documents/GitHub/study/vue/nuxt-4-course/node_modules/vue-bundle-renderer/dist/runtime.mjs';
@@ -1466,16 +1467,16 @@ _ormYvQyL5_DFrudtOocGtwuqdw_8zg3u1HUyhCcKo
 const assets = {
   "/index.mjs": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"15b06-BfhDGxeE6E8ExeHKMgz+YtQB3ZM\"",
-    "mtime": "2025-12-29T14:11:13.956Z",
-    "size": 88838,
+    "etag": "\"15f2b-2W453vDmB+37YYb+q8R7gWcpDA0\"",
+    "mtime": "2026-01-13T12:50:09.815Z",
+    "size": 89899,
     "path": "index.mjs"
   },
   "/index.mjs.map": {
     "type": "application/json",
-    "etag": "\"52a74-cEvQ9OHRoyB3tsT4YJniK65/6KM\"",
-    "mtime": "2025-12-29T14:11:13.956Z",
-    "size": 338548,
+    "etag": "\"53337-v/hl76GOAA6h91piE3BCTsgiuWk\"",
+    "mtime": "2026-01-13T12:50:09.815Z",
+    "size": 340791,
     "path": "index.mjs.map"
   }
 };
@@ -1890,6 +1891,7 @@ async function getIslandContext(event) {
 
 const _lazy_Xny6rH = () => Promise.resolve().then(function () { return login_post$1; });
 const _lazy_TKWLMr = () => Promise.resolve().then(function () { return register_post$1; });
+const _lazy_ci1k85 = () => Promise.resolve().then(function () { return verifyToken_post$1; });
 const _lazy_inogUc = () => Promise.resolve().then(function () { return hello$1; });
 const _lazy_Jpt70J = () => Promise.resolve().then(function () { return renderer$1; });
 
@@ -1897,6 +1899,7 @@ const handlers = [
   { route: '', handler: _u7qLcw, lazy: false, middleware: true, method: undefined },
   { route: '/api/auth/login', handler: _lazy_Xny6rH, lazy: true, middleware: false, method: "post" },
   { route: '/api/auth/register', handler: _lazy_TKWLMr, lazy: true, middleware: false, method: "post" },
+  { route: '/api/auth/verifyToken', handler: _lazy_ci1k85, lazy: true, middleware: false, method: "post" },
   { route: '/api/hello', handler: _lazy_inogUc, lazy: true, middleware: false, method: undefined },
   { route: '/__nuxt_error', handler: _lazy_Jpt70J, lazy: true, middleware: false, method: undefined },
   { route: '/__nuxt_island/**', handler: _SxA8c9, lazy: false, middleware: false, method: undefined },
@@ -2269,7 +2272,15 @@ const login_post = defineEventHandler(async (event) => {
   if (!await compare(password, user.password)) {
     throw createError({ statusCode: 401, message: "Invalid password" });
   }
-  return { success: true };
+  const token = jwt.sign(
+    { id: user.id, username: user.username },
+    process.env.JWT_PRIVATE,
+    {
+      algorithm: "HS256",
+      expiresIn: "7d"
+    }
+  );
+  return { token };
 });
 
 const login_post$1 = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({
@@ -2297,6 +2308,23 @@ const register_post = defineEventHandler(async (event) => {
 const register_post$1 = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({
   __proto__: null,
   default: register_post
+}, Symbol.toStringTag, { value: 'Module' }));
+
+const verifyToken_post = defineEventHandler(async (event) => {
+  const { token } = await readBody(event);
+  if (!token) {
+    throw createError({ statusCode: 400, message: "No token was passed!" });
+  }
+  const user = jwt.verify(token, process.env.JWT_PRIVATE);
+  if (user) {
+    return { success: true, user };
+  }
+  throw createError({ statusCode: 401 });
+});
+
+const verifyToken_post$1 = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({
+  __proto__: null,
+  default: verifyToken_post
 }, Symbol.toStringTag, { value: 'Module' }));
 
 const hello = defineEventHandler(async (event) => {
