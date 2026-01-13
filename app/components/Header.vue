@@ -11,7 +11,8 @@
 				<NuxtLink to="/login/">Login</NuxtLink>
 			</template>
 			<template v-else>
-				{{ user.username }}
+				<div @click="logout" class="hover:text-neutral-300 cursor-pointer">Logout</div>
+				<divdiv>{{ user.username }}</divdiv>
 			</template>
 		</nav>
 	</header>
@@ -19,11 +20,16 @@
 
 <script lang="ts" setup>
 	const refreshKey = useState<number>('navbarRefreshKey', () => 0);
-	const user = ref<JwtUserInfo | null>(null);
+	// const user = ref<JwtUserInfo | null>(null);
 
-	onMounted(async () => {
-		await verifyAuthentication();
+	const {data: user} = await useAsyncData('navbar-user', verifyAuthentication, {
+		watch: [refreshKey],
 	});
+
+	async function logout() {
+		useCookie('jwt_token').value = undefined;
+		refreshKey.value++;
+	}
 
 	async function verifyAuthentication() {
 		const token = useCookie('jwt_token');
@@ -41,11 +47,8 @@
 			return;
 		}
 
-		user.value = result.user;
 		console.log(result);
-	}
 
-	watch(refreshKey, async () => {
-		await verifyAuthentication();
-	});
+		return result.user as JwtUserInfo;
+	}
 </script>
