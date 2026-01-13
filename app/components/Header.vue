@@ -1,5 +1,5 @@
 <template>
-	<header class="flex justify-between p-4 bg-neutral-800">
+	<header class="flex justify-between p-4 bg-neutral-800" :key="refreshKey">
 		Website
 
 		<nav class="flex gap-3">
@@ -18,14 +18,14 @@
 </template>
 
 <script lang="ts" setup>
-	interface User {
-		username: string,
-		id: number,
-	}
-
-	const user = ref<User | null>(null);
+	const refreshKey = useState<number>('navbarRefreshKey', () => 0);
+	const user = ref<JwtUserInfo | null>(null);
 
 	onMounted(async () => {
+		await verifyAuthentication();
+	});
+
+	async function verifyAuthentication() {
 		const token = useCookie('jwt_token');
 
 		if (!token.value) {
@@ -41,7 +41,11 @@
 			return;
 		}
 
-		user.value = (result.user as any) as User;
+		user.value = result.user;
 		console.log(result);
+	}
+
+	watch(refreshKey, async () => {
+		await verifyAuthentication();
 	});
 </script>

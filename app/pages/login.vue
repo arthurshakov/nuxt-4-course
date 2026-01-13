@@ -25,6 +25,7 @@
 </template>
 
 <script setup lang="ts">
+	const navbarRefreshKey = useState<number>('navbarRefreshKey', () => 0);
 	const error = ref<string | null>(null);
 
 	const form = reactive({
@@ -60,11 +61,13 @@
 			error.value = 'Something went wrong whilst logging in. Please contact the administrator.';
 		}
 
-		if (result._data && result._data.token) {
-			useCookie('jwt_token').value = result._data.token;
-		} else {
+		if (!(result._data && result._data.token)) {
 			error.value = 'There was an issue with the data body. Contact administrator.'
 		}
+
+		useCookie('jwt_token').value = result._data?.token;
+		navbarRefreshKey.value++;
+		await navigateTo('/');
 	}
 </script>
 

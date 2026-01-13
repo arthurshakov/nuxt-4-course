@@ -1,5 +1,13 @@
 <template>
-	<!-- <NuxtWelcome /> -->
+	<NuxtImg
+		src="/img/traveler.webp"
+		alt="Traveler"
+		width="300"
+		class="aspect-video"
+		loading="lazy"
+		placeholder
+	/>
+
 	<PageTitle>Hello world</PageTitle>
 
 	<div>
