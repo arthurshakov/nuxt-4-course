@@ -1,6 +1,8 @@
 <template>
-	<PageTitle colorClass="text-red-500">About page</PageTitle>
-	<div>{{ counter }}</div>
+	<div>
+		<PageTitle colorClass="text-red-500">About page</PageTitle>
+		<div>{{ counter }}</div>
+	</div>
 </template>
 
 <script lang="ts" setup>

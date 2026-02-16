@@ -13,7 +13,7 @@
 
 			<div class="flex gap-2 items-center justify-center">
 				<label for="password">Password: </label>
-				<input v-model="form.password" type="password" name="password" id="password">
+				<input v-model="form.password" type="password" name="password" id="password" autocomplete="current-password">
 			</div>
 
 			<button type="submit" class="px-6!">Submit</button>
