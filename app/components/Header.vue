@@ -1,9 +1,8 @@
 <template>
-	<header class="flex justify-between p-4 bg-neutral-800" :key="refreshKey">
-		Website
+	<header class="flex justify-between p-4 bg-neutral-800 shadow-md" :key="refreshKey">
+		<NuxtLink to="/" class="font-black tracking-tighter">The best website</NuxtLink>
 
 		<TransitionGroup tag="nav" class="flex gap-3" name="fade-nav">
-			<NuxtLink to="/" key="home">Home</NuxtLink>
 			<NuxtLink to="/about/" key="about">About</NuxtLink>
 
 			<template v-if="!user" key="guest">

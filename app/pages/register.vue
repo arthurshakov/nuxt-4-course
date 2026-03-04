@@ -1,22 +1,28 @@
 <template>
-	<div class="register-page p-4">
+	<div class="p-4 flex justify-center items-center grow">
 		<form
 			action=""
 			method="post"
-			class="flex flex-col gap-2 items-center"
+			class="flex flex-col gap-6 items-center bg-neutral-800 border border-neutral-700 rounded-xl p-10"
 			@submit.prevent="submitForm"
 		>
-			<div class="flex gap-2 items-center justify-center">
-				<label for="username">Username: </label>
-				<input v-model="form.username" type="text" name="username" id="username">
+			<div class="h-1/4 flex justify-center items-center">
+				<h1 class="font-black text-4xl">Register</h1>
 			</div>
 
-			<div class="flex gap-2 items-center justify-center">
-				<label for="password">Password: </label>
-				<input v-model="form.password" type="password" name="password" id="password" autocomplete="none">
+			<div class="flex flex-col gap-5">
+				<div class="flex flex-col gap-2 items-center justify-center">
+					<label for="username" class="text-xs text-gray-500 font-bold uppercase">Username: </label>
+					<input v-model="form.username" type="text" name="username" id="username">
+				</div>
+				
+				<div class="flex flex-col gap-2 items-center justify-center">
+					<label for="password" class="text-xs text-gray-500 font-bold uppercase">Password: </label>
+					<input v-model="form.password" type="password" name="password" id="password" autocomplete="current-password">
+				</div>
 			</div>
 
-			<button type="submit" class="px-6!">Submit</button>
+			<button type="submit" class="px-6! w-full mt-6">Submit</button>
 
 			<div v-if="error">{{ error }}</div>
 		</form>
